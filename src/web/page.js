@@ -30,7 +30,7 @@ body{font-family:"Pretendard GOV",-apple-system,BlinkMacSystemFont,"Segoe UI",Ro
 .admin-actions.admin-authorized .admin-secondary{max-height:100px;opacity:1;transform:translateY(0)}
 .admin-control{flex:0 1 auto;max-width:180px;margin-left:0;margin-right:0;opacity:1;transform:translateY(0);transition:max-width .3s ease,margin .3s ease,opacity .3s ease,transform .3s ease,padding .3s ease,border-width .3s ease}
 .admin-control.is-hidden{visibility:hidden;flex:0 0 0;max-width:0;margin-left:-4px;margin-right:-4px;padding-left:0;padding-right:0;border-width:0;opacity:0;transform:translateY(-4px);pointer-events:none;transition:max-width .3s ease,margin .3s ease,opacity .3s ease,transform .3s ease,padding .3s ease,border-width .3s ease,visibility 0s linear .3s}
-.search{display:flex;align-items:center;gap:8px;margin:12px 0}
+.search{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:8px;margin:12px 0;padding:8px 0;background:var(--surface);border-bottom:1px solid var(--border);}
 select,input{padding:10px;border:1px solid var(--border);border-radius:6px;font-size:14px;background:var(--surface);color:var(--text);transition:background-color .3s ease,border-color .3s ease,color .3s ease,box-shadow .18s ease}
 select{max-width:210px}
 select:hover,input:hover{border-color:var(--focus)}
@@ -82,9 +82,9 @@ td{height:38px;vertical-align:middle}
 tbody tr:hover{background:var(--button-hover)}
 .pending-delete:hover{background:var(--danger-bg)}
 .s{font-size:12px;color:var(--muted);margin-top:8px;transition:color .3s ease}
-#timeContext{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--border);border-left:3px solid var(--focus);border-radius:6px;background:var(--header);transition:background-color .3s ease,border-color .3s ease,color .3s ease}
+#timeContext{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--border);border-left:3px solid var(--focus);border-radius:6px;background:var(--header);transition:background-color .3s ease,border-color .3s ease,color .3s ease}
 .view-switch{max-height:180px;opacity:1;transform:translateY(0);transition:max-height .28s ease,opacity .2s ease,transform .28s ease,margin .28s ease,border-width .28s ease}
-.search.view-switch{position:relative;z-index:2;overflow:visible}
+.search.view-switch{z-index:10;overflow:visible}
 .gallery-tabs.view-switch{max-height:80px;overflow-x:auto;overflow-y:hidden}
 .context-mode .view-switch{max-height:0;margin-top:0;margin-bottom:0;border-width:0;opacity:0;transform:translateY(-6px);overflow:hidden;pointer-events:none}
 #timeContext{min-height:0;max-height:0;margin:0;padding:0 12px;border-top:0 solid var(--border);border-right:0 solid var(--border);border-bottom:0 solid var(--border);opacity:0;overflow:hidden;transform:translateY(-6px);visibility:hidden;transition:max-height .28s ease,opacity .2s ease,transform .28s ease,margin .28s ease,padding .28s ease,border-width .28s ease,border-color .3s ease,color .3s ease,visibility 0s linear .28s}
