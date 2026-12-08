@@ -94,9 +94,6 @@ tbody tr:hover{background:var(--button-hover)}
 .pending-delete:hover{background:var(--danger-bg)}
 .s{font-size:12px;color:var(--muted);margin-top:8px;transition:color .3s ease}
 .list-view{position:relative}
-.context-page{display:none;justify-content:center;margin:0 0 8px}
-.context-page button{min-width:160px}
-.context-mode .context-page{display:flex}
 [hidden]{display:none!important}
 #u{min-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .refresh-summary{margin:4px 0 8px;padding:8px 10px;border:1px solid var(--border);border-left:3px solid var(--border);border-radius:6px;background:var(--header);font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere;transition:background-color .3s ease,border-color .3s ease,color .3s ease}
@@ -122,9 +119,7 @@ tbody tr.row-enter{animation:row-enter .16s ease-out both}
 <div class="top"><h2>차단 기록 아카이브</h2><div class="admin-actions" id="adminActions"><div class="admin-primary"><button id="theme" type="button">다크 모드</button><button id="a">관리자 인증</button></div><div class="admin-secondary"><button id="manualRefresh" class="admin-control is-hidden" aria-hidden="true" tabindex="-1">수동 갱신</button><button id="apply" class="apply admin-control is-hidden" aria-hidden="true" tabindex="-1" disabled>삭제 반영</button><button id="purgeCache" class="admin-control is-hidden" aria-hidden="true" tabindex="-1">캐시 초기화</button></div></div></div><div class="s" id="u">마지막 데이터 갱신: 불러오는 중...</div>
 <div class="list-view"><div class="search"><div class="scope-picker" id="scopePicker"><button type="button" id="scopeToggle" class="scope-toggle" aria-label="검색 범위" aria-haspopup="listbox" aria-expanded="false" aria-controls="scopeMenu"><span id="scopeLabel">전체</span><span class="scope-caret" aria-hidden="true"></span></button><div class="scope-menu" id="scopeMenu" role="listbox" aria-label="검색 범위"></div></div><select id="scope" aria-label="검색 범위" style="display:none"><option value="all">전체</option></select><input id="q" placeholder="검색..."><div class="search-context" id="searchContext" inert><strong id="timeContextTitle"></strong><span id="timeContextMeta"></span></div><button class="copy-button" data-copy>전체 복사</button><button id="contextOpen" type="button" hidden>이 시점 보기</button><button id="contextBack" type="button" aria-label="검색 결과로 돌아가기">검색으로 돌아가기</button></div>
 <div class="gallery-tabs" id="galleryTabs" role="tablist" aria-label="갤러리"></div>
-<div class="context-page"><button id="contextNewer" type="button">더 최신 기록</button></div>
 <div class="w"><table id="t"><colgroup id="cols"></colgroup><thead><tr id="h"></tr></thead><tbody id="b"></tbody></table></div>
-<div class="context-page"><button id="contextOlder" type="button">더 오래된 기록</button></div>
 </div>
 <div class="s" id="s">불러오는 중...</div>
 <button id="m" style="display:none">더 보기</button>
@@ -167,10 +162,13 @@ function updateCopyButton(){
   $('contextOpen').hidden=Boolean(contextView)||selectedRowIndex===null||!view.includes(selectedRowIndex);
 }
 function updateScopeSelection(value){
+  if(contextView){
+    $('scopeLabel').textContent='불러오기';
+    $('scopeMenu').innerHTML='<button type="button" class="scope-option" role="option" aria-selected="false" data-action="newer"'+(contextView.startPosition===0?' aria-disabled="true"':'')+'>최신 기록</button><button type="button" class="scope-option" role="option" aria-selected="false" data-action="older"'+(contextView.endPosition>=contextView.galleryIndices.length?' aria-disabled="true"':'')+'>오래된 기록</button>';
+    return;
+  }
   $('scopeLabel').textContent=value==='all'?'전체':(columns[Number(value)+1]||'전체');
-  $('scopeMenu').querySelectorAll('.scope-option').forEach(option=>{
-    option.setAttribute('aria-selected',String(option.dataset.value===value));
-  });
+  $('scopeMenu').innerHTML='<button type="button" class="scope-option" role="option" aria-selected="'+String(value==='all')+'" data-value="all">전체</button>'+columns.slice(1).map((label,index)=>'<button type="button" class="scope-option" role="option" aria-selected="'+String(String(index)===value)+'" data-value="'+index+'">'+esc(label)+'</button>').join('');
 }
 function closeScopeMenu(returnFocus){
   $('scopePicker').classList.remove('open');
@@ -213,6 +211,14 @@ $('scopeToggle').onkeydown=e=>{
 $('scopeMenu').onclick=e=>{
   const option=e.target.closest('.scope-option');
   if(!option)return;
+  if(option.dataset.action){
+    if(option.getAttribute('aria-disabled')==='true')return;
+    if(option.dataset.action==='newer')contextView.startPosition=Math.max(0,contextView.startPosition-50);
+    else contextView.endPosition=Math.min(contextView.galleryIndices.length,contextView.endPosition+50);
+    closeScopeMenu(false);
+    render(false);
+    return;
+  }
   $('scope').value=option.dataset.value;
   updateScopeSelection(option.dataset.value);
   $('scope').dispatchEvent(new Event('change',{bubbles:true}));
@@ -289,8 +295,6 @@ function render(more,animateRows=false,visibleLimit=100){
     const dateTime=rows[contextView.targetIndex]?.[dateIndex]||'날짜 미상';
     $('timeContextTitle').textContent=selectedGallery+' · '+dateTime;
     $('timeContextMeta').textContent='갤러리 기록 '+(targetPosition+1).toLocaleString('ko-KR')+'번째 · 주변 '+rowsToRender.length+'건 표시';
-    $('contextNewer').disabled=contextView.startPosition===0;
-    $('contextOlder').disabled=contextView.endPosition>=contextView.galleryIndices.length;
     $('s').textContent=rowsToRender.length+'건의 주변 기록 표시';
   }else{
     shown=listStart+rowsToRender.length;
@@ -301,6 +305,7 @@ function render(more,animateRows=false,visibleLimit=100){
   }
   updateApplyButton();
   updateCopyButton();
+  updateScopeSelection($('scope').value);
 }
 const viewToken = new URLSearchParams(location.search).get('token') || '';
 async function loadSnapshot(){
@@ -385,25 +390,17 @@ $('contextOpen').onclick=()=>{
     returnState:{query:$('q').value,scope:$('scope').value,gallery:selectedGallery,shown,selectedId:rowIds[selectedRowIndex]},
   };
   document.querySelector('.c').classList.add('context-mode');
+  updateScopeSelection($('scope').value);
   updateCopyButton();
   render(false);
   requestAnimationFrame(()=>document.querySelector('tr.time-anchor')?.scrollIntoView({behavior:'smooth',block:'center'}));
 };
 $('contextBack').onclick=()=>leaveTimeContext(true);
-$('contextNewer').onclick=()=>{
-  if(!contextView)return;
-  contextView.startPosition=Math.max(0,contextView.startPosition-50);
-  render(false);
-};
-$('contextOlder').onclick=()=>{
-  if(!contextView)return;
-  contextView.endPosition=Math.min(contextView.galleryIndices.length,contextView.endPosition+50);
-  render(false);
-};
 function leaveTimeContext(restore=true){
   if(!contextView)return;
   const returnState=contextView.returnState;
   contextView=null;
+  updateScopeSelection(returnState?.scope||$('scope').value);
   const searchRow=document.querySelector('.search');
   searchRow.classList.add('returning');
   document.querySelector('.c').classList.remove('context-mode');
