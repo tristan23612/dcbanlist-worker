@@ -39,8 +39,9 @@ select:focus,input:focus{border-color:var(--focus);box-shadow:0 0 0 3px var(--fo
 .search-context{display:none;flex:1;min-width:0;line-height:1.35;color:var(--text)}
 .search-context strong,.search-context span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .search-context span{color:var(--muted);font-size:12px}
-.context-mode .scope-picker,.context-mode #q{display:none}
+.context-mode #q{display:none}
 .context-mode .search-context{display:block}
+.context-mode #galleryTabs{opacity:.45;pointer-events:none}
 .context-mode #contextOpen{display:none}
 .search #contextBack{display:none}
 .context-mode .search #contextBack{display:block}
@@ -55,6 +56,7 @@ select:focus,input:focus{border-color:var(--focus);box-shadow:0 0 0 3px var(--fo
 .scope-menu.open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);transition:opacity .16s ease,transform .16s ease,visibility 0s,background-color .3s ease,border-color .3s ease}
 .scope-option{display:block;width:100%;padding:8px 10px;border:0;border-radius:5px;background:transparent;text-align:left;box-shadow:none}
 .scope-option:hover,.scope-option:focus-visible{background:var(--button-hover);box-shadow:none;transform:none}
+.scope-option[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
 .scope-option[aria-selected="true"]{color:var(--focus);font-weight:600}
 input{flex:1;min-width:80px}
 button{padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--button-bg);color:var(--text);cursor:pointer;white-space:nowrap;transition:background-color .3s ease,border-color .3s ease,color .3s ease,box-shadow .16s ease,transform .16s ease,filter .16s ease}
@@ -114,7 +116,7 @@ tbody tr.row-enter{animation:row-enter .16s ease-out both}
 @keyframes row-enter{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
 @keyframes delete-mark{from{opacity:1}to{opacity:.6}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;transition-duration:.3s!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}body,.c{transition-duration:.3s!important}.scope-menu,.scope-caret{transition-duration:.16s!important}.crawl-details-panel,.crawl-details-toggle::before{transition-duration:.01ms!important}}
-@media(max-width:600px){body{padding:8px}.c,.c.admin-wide{width:100%;max-width:none;padding:10px}.top{align-items:flex-start;flex-direction:column}.admin-actions,.admin-primary,.admin-secondary{width:100%}.admin-actions{align-items:stretch}.admin-primary,.admin-secondary{justify-content:flex-end;flex-wrap:wrap}.admin-actions button{flex:1}.search{flex-wrap:wrap}.scope-picker{max-width:150px;flex:0 0 150px}.gallery-tabs{margin-bottom:4px}.w{width:100%;margin:0}input{order:2;flex-basis:100%}.context-mode .search-context{order:2;flex:1 0 100%;min-width:0}.context-page button{width:100%}}
+@media(max-width:600px){body{padding:8px}.c,.c.admin-wide{width:100%;max-width:none;padding:10px}.top{align-items:flex-start;flex-direction:column}.admin-actions,.admin-primary,.admin-secondary{width:100%}.admin-actions{align-items:stretch}.admin-primary,.admin-secondary{justify-content:flex-end;flex-wrap:wrap}.admin-actions button{flex:1}.search{flex-wrap:wrap}.scope-picker{max-width:150px;flex:0 0 150px}.gallery-tabs{margin-bottom:4px}.w{width:100%;margin:0}input{order:2;flex-basis:100%}.context-mode .search-context{order:2;flex:1 0 100%;min-width:0}}
 </style></head><body><div class="c">
 <div class="top"><h2>차단 기록 아카이브</h2><div class="admin-actions" id="adminActions"><div class="admin-primary"><button id="theme" type="button">다크 모드</button><button id="a">관리자 인증</button></div><div class="admin-secondary"><button id="manualRefresh" class="admin-control is-hidden" aria-hidden="true" tabindex="-1">수동 갱신</button><button id="apply" class="apply admin-control is-hidden" aria-hidden="true" tabindex="-1" disabled>삭제 반영</button><button id="purgeCache" class="admin-control is-hidden" aria-hidden="true" tabindex="-1">캐시 초기화</button></div></div></div><div class="s" id="u">마지막 데이터 갱신: 불러오는 중...</div>
 <div class="list-view"><div class="search"><div class="scope-picker" id="scopePicker"><button type="button" id="scopeToggle" class="scope-toggle" aria-label="검색 범위" aria-haspopup="listbox" aria-expanded="false" aria-controls="scopeMenu"><span id="scopeLabel">전체</span><span class="scope-caret" aria-hidden="true"></span></button><div class="scope-menu" id="scopeMenu" role="listbox" aria-label="검색 범위"></div></div><select id="scope" aria-label="검색 범위" style="display:none"><option value="all">전체</option></select><input id="q" placeholder="검색..."><div class="search-context" id="searchContext" inert><strong id="timeContextTitle"></strong><span id="timeContextMeta"></span></div><button class="copy-button" data-copy>전체 복사</button><button id="contextOpen" type="button" hidden>이 시점 보기</button><button id="contextBack" type="button" aria-label="검색 결과로 돌아가기">검색으로 돌아가기</button></div>
@@ -159,6 +161,7 @@ function updateCopyButton(){
   const hasSelectedRow=selectedRowIndex!==null&&contextIndices.includes(selectedRowIndex);
   document.querySelectorAll('[data-copy]').forEach(button=>button.textContent=hasSelectedRow?'선택 복사':'전체 복사');
   $('searchContext').inert=!contextView;
+  $('galleryTabs').inert=Boolean(contextView);
   $('contextOpen').hidden=Boolean(contextView)||selectedRowIndex===null||!view.includes(selectedRowIndex);
 }
 function updateScopeSelection(value){
@@ -353,7 +356,7 @@ document.querySelectorAll('[data-copy]').forEach(button=>button.onclick=async()=
   const copyScope=contextView?contextView.galleryIndices.slice(contextView.startPosition,contextView.endPosition):view;
   const selected=selectedRowIndex!==null&&copyScope.includes(selectedRowIndex);
   const copiedRowIndex=selected?selectedRowIndex:null;
-  const copiedRows=selected?[copiedRowIndex]:view;
+  const copiedRows=selected?[copiedRowIndex]:copyScope;
   const searchCondition=query?'검색: '+(scope==='all'?'전체':visibleColumns[Number(scope)])+' = '+query:'';
   const title=[selectedGallery,selected?'선택 복사':'전체 복사',searchCondition].filter(Boolean).join(' · ');
   const text=title+'\\n'+copiedRows.length+'건\\n\\n'+copiedRows.map(i=>
