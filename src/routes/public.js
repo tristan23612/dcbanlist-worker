@@ -147,7 +147,7 @@ async function pollCrawlStatus(keepPolling=false,idleDelay=60000){
 pollCrawlStatus(true,60000);
 `;
   return HTML
-    .replace('<div class="view-header" id="viewHeader">', statusMarkup + '<div class="view-header" id="viewHeader">')
+    .replace('<div class="list-view">', '<div class="list-view">' + statusMarkup)
     .replace('</script></body></html>', script + '</script></body></html>');
 }
 
