@@ -126,7 +126,7 @@ tbody tr.row-enter{animation:row-enter .16s ease-out both}
 <div class="s" id="s">불러오는 중...</div>
 <button id="m" style="display:none">더 보기</button>
 </div><script>
-let rows=[],rowIds=[],columns=[],galleries=[],selectedGallery='',view=[],shown=0,lastRenderedIndices=[],lastRenderedIds=[],selectedRowIndex=null,adminToken='',pendingDelete=new Set(),applyingDeletes=false,cachePurging=false,contextView=null;
+let rows=[],rowIds=[],columns=[],galleries=[],selectedGallery='',view=[],shown=0,lastRenderedIndices=[],lastRenderedIds=[],selectedRowIndex=null,adminToken='',pendingDelete=new Set(),applyingDeletes=false,cachePurging=false,contextView=null,contextPreviousIds=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function setTheme(theme){
@@ -216,10 +216,11 @@ $('scopeMenu').onclick=e=>{
   if(!option)return;
   if(option.dataset.action){
     if(option.getAttribute('aria-disabled')==='true')return;
+    contextPreviousIds=new Set(contextView.galleryIndices.slice(contextView.startPosition,contextView.endPosition).map(index=>rowIds[index]));
     if(option.dataset.action==='newer')contextView.startPosition=Math.max(0,contextView.startPosition-50);
     else contextView.endPosition=Math.min(contextView.galleryIndices.length,contextView.endPosition+50);
     closeScopeMenu(false);
-    render(false);
+    render(false,true);
     return;
   }
   $('scope').value=option.dataset.value;
@@ -288,7 +289,9 @@ function render(more,animateRows=false,visibleLimit=100){
     const selected=rowIndex===selectedRowIndex;
     const deleteCell=adminToken&&rowIds[rowIndex]!=null?'<td class="admin-cell"><button class="del" data-index="'+rowIndex+'"'+(applyingDeletes?' disabled':'')+'>'+(pending?'삭제 취소':'삭제 표시')+'</button></td>':'';
     const isAnchor=contextView&&rowIds[rowIndex]===contextView.targetId;
-    const rowClasses=[more||animateRows?'row-enter':'',pending?'pending-delete':'',selected?'row-selected':'',isAnchor?'time-anchor':''].filter(Boolean).join(' ');
+    const isNewContextRow=contextView&&contextPreviousIds&&!contextPreviousIds.has(rowIds[rowIndex]);
+    const shouldAnimate=more||(!contextView&&animateRows)||isNewContextRow;
+    const rowClasses=[shouldAnimate?'row-enter':'',pending?'pending-delete':'',selected?'row-selected':'',isAnchor?'time-anchor':''].filter(Boolean).join(' ');
     out.push('<tr data-row-index="'+rowIndex+'" aria-selected="'+String(selected)+'"'+(rowClasses?' class="'+rowClasses+'"':'')+'>'+cells+deleteCell+'</tr>');
   }
   if(more)$('b').insertAdjacentHTML('beforeend',out.join(''));else $('b').innerHTML=out.join('');
@@ -309,6 +312,7 @@ function render(more,animateRows=false,visibleLimit=100){
   updateApplyButton();
   updateCopyButton();
   updateScopeSelection($('scope').value);
+  contextPreviousIds=null;
 }
 const viewToken = new URLSearchParams(location.search).get('token') || '';
 async function loadSnapshot(){
