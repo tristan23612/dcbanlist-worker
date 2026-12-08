@@ -30,7 +30,7 @@ body{font-family:"Pretendard GOV",-apple-system,BlinkMacSystemFont,"Segoe UI",Ro
 .admin-actions.admin-authorized .admin-secondary{max-height:100px;opacity:1;transform:translateY(0)}
 .admin-control{flex:0 1 auto;max-width:180px;margin-left:0;margin-right:0;opacity:1;transform:translateY(0);transition:max-width .3s ease,margin .3s ease,opacity .3s ease,transform .3s ease,padding .3s ease,border-width .3s ease}
 .admin-control.is-hidden{visibility:hidden;flex:0 0 0;max-width:0;margin-left:-4px;margin-right:-4px;padding-left:0;padding-right:0;border-width:0;opacity:0;transform:translateY(-4px);pointer-events:none;transition:max-width .3s ease,margin .3s ease,opacity .3s ease,transform .3s ease,padding .3s ease,border-width .3s ease,visibility 0s linear .3s}
-.search{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:8px;margin:12px 0;padding:8px 0;background:var(--surface);border-bottom:1px solid var(--border);}
+.search{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:8px;margin:12px 0;padding:8px 0;background:var(--surface);border-bottom:1px solid var(--border)}
 select,input{padding:10px;border:1px solid var(--border);border-radius:6px;font-size:14px;background:var(--surface);color:var(--text);transition:background-color .3s ease,border-color .3s ease,color .3s ease,box-shadow .18s ease}
 select{max-width:210px}
 select:hover,input:hover{border-color:var(--focus)}
@@ -83,6 +83,7 @@ tbody tr:hover{background:var(--button-hover)}
 .pending-delete:hover{background:var(--danger-bg)}
 .s{font-size:12px;color:var(--muted);margin-top:8px;transition:color .3s ease}
 #timeContext{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--border);border-left:3px solid var(--focus);border-radius:6px;background:var(--header);transition:background-color .3s ease,border-color .3s ease,color .3s ease}
+.list-view{position:relative}
 .view-switch{max-height:180px;opacity:1;transform:translateY(0);transition:max-height .28s ease,opacity .2s ease,transform .28s ease,margin .28s ease,border-width .28s ease}
 .search.view-switch{z-index:10;overflow:visible}
 .gallery-tabs.view-switch{max-height:80px;overflow-x:auto;overflow-y:hidden}
@@ -120,12 +121,13 @@ tbody tr.row-enter{animation:row-enter .16s ease-out both}
 @media(max-width:600px){body{padding:8px}.c,.c.admin-wide{width:100%;max-width:none;padding:10px}.top{align-items:flex-start;flex-direction:column}.admin-actions,.admin-primary,.admin-secondary{width:100%}.admin-actions{align-items:stretch}.admin-primary,.admin-secondary{justify-content:flex-end;flex-wrap:wrap}.admin-actions button{flex:1}.search{flex-wrap:wrap}.scope-picker{max-width:150px;flex:0 0 150px}.gallery-tabs{margin-bottom:4px}.w{width:100%;margin:0}input{order:2;flex-basis:100%}#timeContext{align-items:stretch;flex-direction:column}.context-mode #timeContext{max-height:240px}.time-context-actions{display:flex;flex-wrap:wrap}.time-context-actions button{flex:1}.time-context-actions #contextBack{flex:1 0 100%;order:3}.context-page button{width:100%}}
 </style></head><body><div class="c">
 <div class="top"><h2>차단 기록 아카이브</h2><div class="admin-actions" id="adminActions"><div class="admin-primary"><button id="theme" type="button">다크 모드</button><button id="a">관리자 인증</button></div><div class="admin-secondary"><button id="manualRefresh" class="admin-control is-hidden" aria-hidden="true" tabindex="-1">수동 갱신</button><button id="apply" class="apply admin-control is-hidden" aria-hidden="true" tabindex="-1" disabled>삭제 반영</button><button id="purgeCache" class="admin-control is-hidden" aria-hidden="true" tabindex="-1">캐시 초기화</button></div></div></div><div class="s" id="u">마지막 데이터 갱신: 불러오는 중...</div>
-<div class="view-header" id="viewHeader"><div class="search view-switch"><div class="scope-picker" id="scopePicker"><button type="button" id="scopeToggle" class="scope-toggle" aria-label="검색 범위" aria-haspopup="listbox" aria-expanded="false" aria-controls="scopeMenu"><span id="scopeLabel">전체</span><span class="scope-caret" aria-hidden="true"></span></button><div class="scope-menu" id="scopeMenu" role="listbox" aria-label="검색 범위"></div></div><select id="scope" aria-label="검색 범위" style="display:none"><option value="all">전체</option></select><input id="q" placeholder="검색..."><button class="copy-button" data-copy>전체 복사</button><button id="contextOpen" type="button" hidden>이 시점 보기</button></div>
+<div class="list-view"><div class="search view-switch"><div class="scope-picker" id="scopePicker"><button type="button" id="scopeToggle" class="scope-toggle" aria-label="검색 범위" aria-haspopup="listbox" aria-expanded="false" aria-controls="scopeMenu"><span id="scopeLabel">전체</span><span class="scope-caret" aria-hidden="true"></span></button><div class="scope-menu" id="scopeMenu" role="listbox" aria-label="검색 범위"></div></div><select id="scope" aria-label="검색 범위" style="display:none"><option value="all">전체</option></select><input id="q" placeholder="검색..."><button class="copy-button" data-copy>전체 복사</button><button id="contextOpen" type="button" hidden>이 시점 보기</button></div>
 <div class="gallery-tabs view-switch" id="galleryTabs" role="tablist" aria-label="갤러리"></div>
-<section id="timeContext" aria-label="기록 시점 보기" inert><div class="time-context-info"><strong id="timeContextTitle"></strong><span id="timeContextMeta"></span></div><div class="time-context-actions"><button class="copy-button" data-copy>전체 복사</button><button id="contextBack" type="button">검색 결과로 돌아가기</button></div></section></div>
+<section id="timeContext" aria-label="기록 시점 보기" inert><div class="time-context-info"><strong id="timeContextTitle"></strong><span id="timeContextMeta"></span></div><div class="time-context-actions"><button class="copy-button" data-copy>전체 복사</button><button id="contextBack" type="button">검색 결과로 돌아가기</button></div></section>
 <div class="context-page"><button id="contextNewer" type="button">더 최신 기록</button></div>
 <div class="w"><table id="t"><colgroup id="cols"></colgroup><thead><tr id="h"></tr></thead><tbody id="b"></tbody></table></div>
 <div class="context-page"><button id="contextOlder" type="button">더 오래된 기록</button></div>
+</div>
 <div class="s" id="s">불러오는 중...</div>
 <button id="m" style="display:none">더 보기</button>
 </div><script>
