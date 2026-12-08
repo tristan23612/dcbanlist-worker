@@ -45,7 +45,7 @@ select:focus,input:focus{border-color:var(--focus);box-shadow:0 0 0 3px var(--fo
 .context-mode #contextOpen{display:none}
 .search #contextBack{display:none}
 .context-mode .search #contextBack{display:block}
-@keyframes control-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes control-enter{from{opacity:0}to{opacity:1}}
 .context-mode .search-context,.context-mode .search #contextBack{animation:control-enter .2s ease-out both}
 .search.returning #scopePicker,.search.returning #q,.search.returning #contextOpen{animation:control-enter .2s ease-out both}
 .scope-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left}
