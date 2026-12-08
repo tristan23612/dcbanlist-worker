@@ -36,6 +36,14 @@ select{max-width:210px}
 select:hover,input:hover{border-color:var(--focus)}
 select:focus,input:focus{border-color:var(--focus);box-shadow:0 0 0 3px var(--focus-ring)}
 .scope-picker{position:relative;flex:0 0 150px;max-width:150px}
+.search-context{display:none;flex:1;min-width:0;line-height:1.35;color:var(--text)}
+.search-context strong,.search-context span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search-context span{color:var(--muted);font-size:12px}
+.context-mode .scope-picker,.context-mode #q{display:none}
+.context-mode .search-context{display:block}
+.context-mode #contextOpen{display:none}
+.search #contextBack{display:none}
+.context-mode .search #contextBack{display:block}
 .scope-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left}
 #scopeLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .scope-caret{width:7px;height:7px;margin:0 3px 3px 12px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transitdion:transform .16s ease}
@@ -82,19 +90,7 @@ td{height:38px;vertical-align:middle}
 tbody tr:hover{background:var(--button-hover)}
 .pending-delete:hover{background:var(--danger-bg)}
 .s{font-size:12px;color:var(--muted);margin-top:8px;transition:color .3s ease}
-#timeContext{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--border);border-left:3px solid var(--focus);border-radius:6px;background:var(--header);transition:background-color .3s ease,border-color .3s ease,color .3s ease}
 .list-view{position:relative}
-.view-switch{max-height:180px;opacity:1;transform:translateY(0);transition:max-height .28s ease,opacity .2s ease,transform .28s ease,margin .28s ease,border-width .28s ease}
-.search.view-switch{z-index:10;overflow:visible}
-.gallery-tabs.view-switch{max-height:80px;overflow-x:auto;overflow-y:hidden}
-.context-mode .view-switch{max-height:0;margin-top:0;margin-bottom:0;border-width:0;opacity:0;transform:translateY(-6px);overflow:hidden;pointer-events:none}
-#timeContext{min-height:0;max-height:0;margin:0;padding:0 12px;border-top:0 solid var(--border);border-right:0 solid var(--border);border-bottom:0 solid var(--border);opacity:0;overflow:hidden;transform:translateY(-6px);visibility:hidden;transition:max-height .28s ease,opacity .2s ease,transform .28s ease,margin .28s ease,padding .28s ease,border-width .28s ease,border-color .3s ease,color .3s ease,visibility 0s linear .28s}
-.context-mode #timeContext{max-height:180px;margin:0 0 12px;padding:10px 12px;border-width:1px;border-left-width:3px;opacity:1;transform:translateY(0);visibility:visible;transition:max-height .28s ease,opacity .2s ease,transform .28s ease,margin .28s ease,padding .28s ease,border-width .28s ease,border-color .3s ease,color .3s ease,visibility 0s}
-.time-context-info{min-width:0;color:var(--text);font-size:13px;line-height:1.5}
-.time-context-info strong{display:block;overflow-wrap:anywhere}
-.time-context-info span{color:var(--muted)}
-.time-context-actions{display:flex;align-items:center;gap:6px}
-.time-context-actions button{padding:6px 9px;font-size:12px}
 .context-page{display:none;justify-content:center;margin:0 0 8px}
 .context-page button{min-width:160px}
 .context-mode .context-page{display:flex}
@@ -117,13 +113,12 @@ tbody tr{border-bottom:1px solid var(--border);transition:background-color .3s e
 tbody tr.row-enter{animation:row-enter .16s ease-out both}
 @keyframes row-enter{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
 @keyframes delete-mark{from{opacity:1}to{opacity:.6}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;transition-duration:.3s!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}body,.c{transition-duration:.3s!important}.scope-menu,.scope-caret{transition-duration:.16s!important}.crawl-details-panel,.crawl-details-toggle::before,.view-switch,#timeContext{transition-duration:.01ms!important}}
-@media(max-width:600px){body{padding:8px}.c,.c.admin-wide{width:100%;max-width:none;padding:10px}.top{align-items:flex-start;flex-direction:column}.admin-actions,.admin-primary,.admin-secondary{width:100%}.admin-actions{align-items:stretch}.admin-primary,.admin-secondary{justify-content:flex-end;flex-wrap:wrap}.admin-actions button{flex:1}.search{flex-wrap:wrap}.scope-picker{max-width:150px;flex:0 0 150px}.gallery-tabs{margin-bottom:4px}.w{width:100%;margin:0}input{order:2;flex-basis:100%}#timeContext{align-items:stretch;flex-direction:column}.context-mode #timeContext{max-height:240px}.time-context-actions{display:flex;flex-wrap:wrap}.time-context-actions button{flex:1}.time-context-actions #contextBack{flex:1 0 100%;order:3}.context-page button{width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;transition-duration:.3s!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}body,.c{transition-duration:.3s!important}.scope-menu,.scope-caret{transition-duration:.16s!important}.crawl-details-panel,.crawl-details-toggle::before{transition-duration:.01ms!important}}
+@media(max-width:600px){body{padding:8px}.c,.c.admin-wide{width:100%;max-width:none;padding:10px}.top{align-items:flex-start;flex-direction:column}.admin-actions,.admin-primary,.admin-secondary{width:100%}.admin-actions{align-items:stretch}.admin-primary,.admin-secondary{justify-content:flex-end;flex-wrap:wrap}.admin-actions button{flex:1}.search{flex-wrap:wrap}.scope-picker{max-width:150px;flex:0 0 150px}.gallery-tabs{margin-bottom:4px}.w{width:100%;margin:0}input{order:2;flex-basis:100%}.context-mode .search-context{order:2;flex:1 0 100%;min-width:0}.context-page button{width:100%}}
 </style></head><body><div class="c">
 <div class="top"><h2>차단 기록 아카이브</h2><div class="admin-actions" id="adminActions"><div class="admin-primary"><button id="theme" type="button">다크 모드</button><button id="a">관리자 인증</button></div><div class="admin-secondary"><button id="manualRefresh" class="admin-control is-hidden" aria-hidden="true" tabindex="-1">수동 갱신</button><button id="apply" class="apply admin-control is-hidden" aria-hidden="true" tabindex="-1" disabled>삭제 반영</button><button id="purgeCache" class="admin-control is-hidden" aria-hidden="true" tabindex="-1">캐시 초기화</button></div></div></div><div class="s" id="u">마지막 데이터 갱신: 불러오는 중...</div>
-<div class="list-view"><div class="search view-switch"><div class="scope-picker" id="scopePicker"><button type="button" id="scopeToggle" class="scope-toggle" aria-label="검색 범위" aria-haspopup="listbox" aria-expanded="false" aria-controls="scopeMenu"><span id="scopeLabel">전체</span><span class="scope-caret" aria-hidden="true"></span></button><div class="scope-menu" id="scopeMenu" role="listbox" aria-label="검색 범위"></div></div><select id="scope" aria-label="검색 범위" style="display:none"><option value="all">전체</option></select><input id="q" placeholder="검색..."><button class="copy-button" data-copy>전체 복사</button><button id="contextOpen" type="button" hidden>이 시점 보기</button></div>
-<div class="gallery-tabs view-switch" id="galleryTabs" role="tablist" aria-label="갤러리"></div>
-<section id="timeContext" aria-label="기록 시점 보기" inert><div class="time-context-info"><strong id="timeContextTitle"></strong><span id="timeContextMeta"></span></div><div class="time-context-actions"><button class="copy-button" data-copy>전체 복사</button><button id="contextBack" type="button">검색 결과로 돌아가기</button></div></section>
+<div class="list-view"><div class="search"><div class="scope-picker" id="scopePicker"><button type="button" id="scopeToggle" class="scope-toggle" aria-label="검색 범위" aria-haspopup="listbox" aria-expanded="false" aria-controls="scopeMenu"><span id="scopeLabel">전체</span><span class="scope-caret" aria-hidden="true"></span></button><div class="scope-menu" id="scopeMenu" role="listbox" aria-label="검색 범위"></div></div><select id="scope" aria-label="검색 범위" style="display:none"><option value="all">전체</option></select><input id="q" placeholder="검색..."><div class="search-context" id="searchContext" inert><strong id="timeContextTitle"></strong><span id="timeContextMeta"></span></div><button class="copy-button" data-copy>전체 복사</button><button id="contextOpen" type="button" hidden>이 시점 보기</button><button id="contextBack" type="button" aria-label="검색 결과로 돌아가기">검색으로 돌아가기</button></div>
+<div class="gallery-tabs" id="galleryTabs" role="tablist" aria-label="갤러리"></div>
 <div class="context-page"><button id="contextNewer" type="button">더 최신 기록</button></div>
 <div class="w"><table id="t"><colgroup id="cols"></colgroup><thead><tr id="h"></tr></thead><tbody id="b"></tbody></table></div>
 <div class="context-page"><button id="contextOlder" type="button">더 오래된 기록</button></div>
@@ -165,8 +160,7 @@ function updateCopyButton(){
   const contextIndices=contextView?contextView.galleryIndices.slice(contextView.startPosition,contextView.endPosition):view;
   const hasSelectedRow=selectedRowIndex!==null&&contextIndices.includes(selectedRowIndex);
   document.querySelectorAll('[data-copy]').forEach(button=>button.textContent=hasSelectedRow?'선택 복사':'전체 복사');
-  document.querySelectorAll('.view-switch').forEach(element=>element.inert=Boolean(contextView));
-  $('timeContext').inert=!contextView;
+  $('searchContext').inert=!contextView;
   $('contextOpen').hidden=Boolean(contextView)||selectedRowIndex===null||!view.includes(selectedRowIndex);
 }
 function updateScopeSelection(value){
