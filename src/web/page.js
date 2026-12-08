@@ -36,6 +36,7 @@ select{max-width:210px}
 select:hover,input:hover{border-color:var(--focus)}
 select:focus,input:focus{border-color:var(--focus);box-shadow:0 0 0 3px var(--focus-ring)}
 .scope-picker{position:relative;flex:0 0 150px;max-width:150px}
+.scope-picker.open{z-index:20}
 .search-context{display:none;flex:1;min-width:0;line-height:1.35;color:var(--text)}
 .search-context strong,.search-context span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .search-context span{color:var(--muted);font-size:12px}
@@ -53,7 +54,7 @@ select:focus,input:focus{border-color:var(--focus);box-shadow:0 0 0 3px var(--fo
 #scopeLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .scope-caret{width:7px;height:7px;margin:0 3px 3px 12px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transitdion:transform .16s ease}
 .scope-picker.open .scope-caret{transform:rotate(225deg) translate(-2px,-2px)}
-.scope-menu{position:absolute;z-index:20;top:calc(100% + 6px);left:0;width:100%;min-width:0;max-height:min(320px,60vh);overflow-y:auto;padding:4px;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(27,31,36,.16);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-7px) scale(.98);transform-origin:top center;transition:opacity .16s ease,transform .16s ease,visibility 0s linear .16s,background-color .3s ease,border-color .3s ease}
+.scope-menu{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:100%;min-width:0;max-height:min(320px,60vh);overflow-y:auto;padding:4px;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(27,31,36,.16);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-7px) scale(.98);transform-origin:top center;transition:opacity .16s ease,transform .16s ease,visibility 0s linear .16s,background-color .3s ease,border-color .3s ease}
 .scope-menu.open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);transition:opacity .16s ease,transform .16s ease,visibility 0s,background-color .3s ease,border-color .3s ease}
 .scope-option{display:block;width:100%;padding:8px 10px;border:0;border-radius:5px;background:transparent;text-align:left;box-shadow:none}
 .scope-option:hover,.scope-option:focus-visible{background:var(--button-hover);box-shadow:none;transform:none}
